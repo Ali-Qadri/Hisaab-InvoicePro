@@ -1,0 +1,56 @@
+# Hisaab web app (static export) for Apache / cPanel public_html.
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Force HTTPS
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # admin.example.com serves these same files (its document root is public_html).
+  # Its home page is the admin panel; anything that isn't the panel, sign-in or a file goes to the main site.
+  RewriteCond %{HTTP_HOST} ^admin\. [NC]
+  RewriteRule ^$ /super-admin/ [L,R=302]
+  RewriteCond %{REQUEST_URI} !^/(super-admin|login|forgot-password|_next|brand)(/|$)
+  RewriteCond %{REQUEST_URI} !\.(png|ico|svg|txt|js|css|woff2?|html)$
+  RewriteCond %{HTTP_HOST} ^admin\.(.+)$ [NC]
+  RewriteRule ^(.+)$ https://%1/$1 [L,R=302]
+  # On the main site, the admin panel lives at admin.<domain>.
+  RewriteCond %{HTTP_HOST} !^admin\. [NC]
+  RewriteCond %{HTTP_HOST} ^(?:www\.)?(.+)$ [NC]
+  RewriteRule ^super-admin(/.*)?$ https://admin.%1/super-admin$1 [L,R=302]
+
+  # /login -> /login/ (pages are folders with index.html)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME}/index.html -f
+  RewriteRule ^(.*[^/])$ /$1/ [L,R=301]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # Browsers use HTTPS only for this site for the next year.
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  # Scripts only from this site (Next.js needs its own inline bootstrap scripts), so a script
+  # injected from another server can't run and steal the sign-in token. Data goes only to
+  # this site and the Hisaab API; images may also come from Wikimedia (homepage photos),
+  # data:/blob: (profile photos). No framing, no plugins, forms post only here.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://upload.wikimedia.org; font-src 'self'; connect-src 'self' https://example.com https://*.example.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+  # Keep the admin panel out of search engines.
+  <If "%{HTTP_HOST} =~ /^admin\./i">
+    Header always set X-Robots-Tag "noindex, nofollow"
+  </If>
+  # Hashed build files never change: cache them for a year. HTML is always re-checked.
+  <FilesMatch "\.(js|css|woff2?)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

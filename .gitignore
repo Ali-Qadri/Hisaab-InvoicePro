@@ -1,0 +1,35 @@
+# Dependencies and builds
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/tsconfig.tsbuildinfo
+backend/vendor/
+
+# Secrets and local data
+.env
+*.env
+!.env.example
+!*.env.example
+backend/database/*.sqlite
+LOCAL_LOGIN.txt
+
+# Logs and caches
+*.log
+backend/storage/logs/*
+!backend/storage/logs/.gitignore
+
+# Previous-client material and deployment artifacts (kept locally, not published)
+CLIENT_QUESTIONS.md
+QA-REPORT.md
+*.pdf
+deploy/
+social-media/
+.hallmark/
+frontend/public/screens/
+frontend/public/social/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
