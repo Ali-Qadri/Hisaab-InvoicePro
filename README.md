@@ -1,5 +1,14 @@
 # Hisaab Pakistan — Karachi-first, Pakistan-wide
 
+<p align="center">
+  <img src="frontend/public/brand/logo-on-light.png" alt="Hisaab" width="260">
+</p>
+
+<p align="center">Invoicing, payments, sales tax reports and FBR Digital Invoicing for Pakistani businesses.<br>
+Laravel API · Next.js 15 web app · multi-tenant</p>
+
+![Hisaab dashboard](docs/screenshots/dashboard.png)
+
 A full-stack development foundation for a Pakistani invoicing, tax workflow and business management SaaS.
 
 ## What works in the MVP
@@ -14,6 +23,18 @@ A full-stack development foundation for a Pakistani invoicing, tax workflow and 
 - Every business only sees its own data (checked by the end-to-end API test: with the API running, `cd backend && python tests/smoke_api.py .env`).
 
 Not in the MVP yet: further/extra tax, FED and debit/credit notes for FBR, provincial (SRB/PRA/KPRA/BRA) submission, team members and roles, inventory, expenses, credit/debit notes, email, password reset, subscriptions.
+
+## Screenshots
+
+| Landing page | Log in |
+| --- | --- |
+| ![Landing page](docs/screenshots/landing.jpg) | ![Log in](docs/screenshots/login.jpg) |
+| **Invoices** | **Printable sales tax invoice** |
+| ![Invoice list](docs/screenshots/invoices.png) | ![Invoice view](docs/screenshots/invoice.png) |
+| **Reports** | **Mobile** |
+| ![Reports](docs/screenshots/reports.png) | <img src="docs/screenshots/dashboard-mobile.png" alt="Dashboard on mobile" width="260"> |
+
+<sub>All screenshots use made-up demo data.</sub>
 
 ## Run locally (Windows, macOS or Linux)
 Needs PHP 8.3+ with `pdo_sqlite`, Composer 2 and Node 20+.
